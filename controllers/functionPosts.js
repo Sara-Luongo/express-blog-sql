@@ -1,17 +1,44 @@
-import posts from '../data/blogPosts.js';
+//import posts from '../data/blogPosts.js'
+import connection from '../db.js';
 
 
-function index(request, response) {
-    response.json(posts);
-}
+async function index(request, response) {
+    try {
+        const [rows] = await connection.query(
+            'SELECT * FROM posts'
+        );
+        response.json({
+            error: null,
+            results: rows
+        });
+    } catch (error) {
+        console.error(error)
+        response.status(500)
 
-function show(request, response) {
-    const post = request.findPost
-    response.json({
-        error: null,
-        results: post
-    });
+    };
 };
+
+async function show(request, response) {
+    const { id } = request.params
+    try {
+        const query = `
+    SELECT *
+    FROM posts
+    WHERE posts.id=?;
+    `
+        const [rows] = await connection.execute(query, [id]);
+        const posts = rows[0];
+
+        response.json({
+            error: null,
+            results: posts
+        });
+    } catch (error) {
+        console.error(error)
+        response.status(500)
+
+    };
+}
 
 function create(request, response) {
     const { title, content, image, tags, prep_time, } = request.body;
@@ -64,7 +91,7 @@ function update(request, response) {
     })
 }
 
-function destroy(request, response) {
+async function destroy(request, response) {
     const post = request.findPost
 
     const foundPostIndex = posts.indexOf(post)
