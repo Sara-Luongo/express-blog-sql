@@ -1,5 +1,6 @@
 import express, { json } from 'express';
 import postsRouter from './routes/postsRoutes.js';
+import './db.js';
 
 const app = express();
 const port = process.env.NUMBER_PORT || 3000;
