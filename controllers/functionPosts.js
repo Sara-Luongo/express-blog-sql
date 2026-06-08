@@ -29,6 +29,13 @@ async function show(request, response) {
         const [rows] = await connection.execute(query, [id]);
         const posts = rows[0];
 
+        const queryTags = `SELECT *
+        FROM post_tag
+        join posts
+        on post_tag.post_id=posts.id
+        WHERE post_tag.post_id= ?`
+        const [tags] = await connection.execute(queryTags, [id])
+        posts.tags = tags
         response.json({
             error: null,
             results: posts
@@ -92,15 +99,23 @@ function update(request, response) {
 }
 
 async function destroy(request, response) {
-    const post = request.findPost
-
-    const foundPostIndex = posts.indexOf(post)
-    posts.splice(foundPostIndex, 1);
-
-    response.sendStatus(204)
-
+    const { id } = request.params
+    try {
+        const query = `
+    DELETE
+    FROM posts
+    WHERE posts.id=?;
+    `
+        const [rows] = await connection.execute(query, [id]);
+        response.json({
+            error: null,
+            results: 'post eliminato'
+        });
+    } catch (error) {
+        console.error(error)
+        response.status(500)
+    }
 }
-
 
 export {
     index,
